@@ -1,36 +1,120 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Moldura GTA
 
-## Getting Started
+Site para montar capas no estilo GTA (III, Vice City, San Andreas, IV, V e VI) com suas fotos.
+É 100% estático (Next.js com `output: "export"`) e publicado no GitHub Pages. As fotos são
+processadas no navegador e nunca enviadas para um servidor.
 
-First, run the development server:
+## Comandos
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+| Comando             | O que faz                       |
+| ------------------- | ------------------------------- |
+| `npm run dev`       | Servidor de desenvolvimento     |
+| `npm run build`     | Gera o site estático em `out/`  |
+| `npm run preview`   | Serve a pasta `out/` localmente |
+| `npm test`          | Testes unitários (Vitest)       |
+| `npm run lint`      | ESLint                          |
+| `npm run typecheck` | Verificação de tipos            |
+| `npm run format`    | Formata o código com Prettier   |
+| `npm run logo-art`  | Gera a arte do logo das capas   |
+
+## Estrutura
+
+```
+src/
+  app/                      Rotas: home, /molduras/[slug], sitemap, robots
+  config/site.ts            Nome, URL, aviso legal
+  content/                  Textos do site (FAQ)
+  components/               Componentes de interface e layout compartilhados
+  lib/                      Fontes e SEO (JSON-LD, URLs absolutas)
+  features/
+    templates/              Molduras como dados
+      data/                 Um arquivo por moldura
+      registry.ts           Lista das molduras
+      components/           Prévia em SVG e card da galeria
+    editor/                 Editor (Konva + Zustand)
+      store/                Estado, desfazer/refazer
+      components/canvas/    Desenho da moldura
+      components/panels/    Painéis: foto, textos, baixar
+      hooks/ lib/           Carregamento de imagem, geometria, atalhos
+    export/                 Gerar PNG/JPG e compartilhar
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Coleções de molduras
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Capas clássicas** (`data/classic/`): seguem o layout das capas originais. As posições dos
+  quadros e do logo foram medidas nas capas e convertidas para 1080×1350. O logo é desenhado com
+  fontes gratuitas e formas (o "V" do GTA V e o "VI"); nenhuma arte oficial é distribuída.
+- **Minimalistas** (`data/minimalist/`): releituras simples com as cores de cada jogo.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Logo das capas clássicas (arte gerada)
 
-## Learn More
+O logo usa as fontes originais (**Pricedown** e **Beckett**), mas **as fontes nunca vão para o
+site**. Elas ficam em `fonts-licenciadas/` (ignorada pelo git) e um script local desenha o logo
+como imagens PNG fixas:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run logo-art   # requer o Google Chrome instalado
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Isso gera `public/frames/classic/<moldura>/*.png` e o manifesto
+`src/features/templates/data/classic/logo-art.json` (posição de cada peça). Os PNGs gerados ficam
+no repositório, então o deploy não precisa das fontes.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Por que imagem e não webfont:** a licença Desktop da Pricedown permite letreiro fixo em
+  imagens, mas não o uso como webfont. A Beckett é gratuita para uso pessoal (uso comercial pede
+  doação ao autor). As licenças estão em `fonts-licenciadas/licencas/`.
+- **Onde ajustar:** posições e estilos em `scripts/logo-art/spec.mjs`, medidos nas capas.
+- **Texto editado:** quando o usuário muda uma linha do logo, ela passa a ser desenhada com uma
+  fonte gratuita parecida (Passion One, UnifrakturMaguntia), na mesma posição.
+- **Desenhos que não são fonte:** o emblema do V (GTA V), o "III", o "IV" e o "VI" são formas
+  desenhadas pelo script ou pelo editor.
 
-## Deploy on Vercel
+Estrutura da pasta privada:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+fonts-licenciadas/
+  pricedown.otf     # "grand theft auto"
+  beckett.ttf       # "San Andreas"
+  licencas/         # termos de uso
+  originais/        # zips baixados
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Filtros de cor
+
+Cada quadro pode ter um filtro (`filter` em `SlotDef`). O GTA III usa um filtro de 3 tons por
+quadro, com as cores da capa original. O usuário pode desligar os filtros para todas as fotos ou
+só para uma.
+
+## Como adicionar uma moldura
+
+1. Crie um arquivo em `src/features/templates/data/<coleção>/` exportando um `FrameTemplate`.
+   Use `panels()` (lista de retângulos) ou `gridSlots()` (grade) para os espaços de foto.
+2. Adicione-a em `src/features/templates/registry.ts`.
+3. Rode `npm test`. Os testes validam se os espaços e textos estão dentro do canvas,
+   se os ids são únicos e se o SEO está preenchido.
+
+A página, a prévia da galeria, o sitemap e os links do rodapé são gerados automaticamente.
+
+Para usar uma arte desenhada em vez de cores, coloque o arquivo em
+`public/frames/<slug>/` e preencha `backgroundImage` e/ou `overlayImage`.
+
+## Deploy no GitHub Pages
+
+1. Suba o repositório no GitHub (branch `main`).
+2. Em **Settings → Pages**, escolha **Source: GitHub Actions**.
+3. Cada push na `main` roda lint, tipos, testes e build, e publica.
+
+O workflow descobre sozinho o `basePath`:
+
+- repositório `usuario.github.io` → site na raiz;
+- outro nome → `usuario.github.io/nome-do-repo`;
+- domínio próprio → crie a variável `SITE_URL` em **Settings → Variables**
+  (ex.: `https://molduragta.com.br`) e configure o domínio em **Settings → Pages**.
+
+Depois do primeiro deploy, cadastre o site no
+[Google Search Console](https://search.google.com/search-console) e envie o `sitemap.xml`.
+
+## Aviso
+
+Projeto de fã, sem afiliação com a Rockstar Games ou a Take-Two Interactive. As molduras são
+apenas inspiradas no estilo das capas. Não inclua logos oficiais nem fontes sem licença.

@@ -1,69 +1,92 @@
-import Image from "next/image";
+import { siteConfig } from "@/config/site";
+import { faq } from "@/content/faq";
+import { TemplateCard } from "@/features/templates/components/TemplateCard";
+import { collections, getTemplatesByCollection } from "@/features/templates/registry";
+import { absoluteUrl, JsonLd } from "@/lib/seo";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="mx-auto w-full max-w-6xl px-4 py-10">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: siteConfig.name,
+          url: absoluteUrl("/"),
+          description: siteConfig.description,
+          applicationCategory: "MultimediaApplication",
+          operatingSystem: "Qualquer navegador",
+          inLanguage: "pt-BR",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "BRL" },
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faq.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: { "@type": "Answer", text: item.answer },
+          })),
+        }}
+      />
+
+      <section className="mb-12 max-w-3xl">
+        <h1 className="font-display text-5xl leading-tight uppercase sm:text-6xl">
+          Sua foto na capa do GTA
+        </h1>
+        <p className="mt-4 text-lg text-white/70">
+          Escolha uma moldura, coloque suas fotos em cada quadro, personalize o texto e baixe sua
+          capa em alta resolução. Grátis, sem cadastro e suas fotos nunca saem do seu aparelho.
+        </p>
+      </section>
+
+      <div id="molduras" className="scroll-mt-6 space-y-14">
+        {collections.map((c) => (
+          <section key={c.id} aria-labelledby={`colecao-${c.id}`}>
+            <h2 id={`colecao-${c.id}`} className="text-2xl font-bold">
+              {c.title}
+            </h2>
+            <p className="mt-1 mb-6 text-white/60">{c.description}</p>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {getTemplatesByCollection(c.id).map((t) => (
+                <TemplateCard key={t.slug} template={t} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <section aria-labelledby="como-funciona" className="mt-16 grid gap-6 sm:grid-cols-3">
+        <h2 id="como-funciona" className="sr-only">
+          Como funciona
+        </h2>
+        {[
+          ["1. Escolha", "Pegue a moldura do seu GTA favorito, do III ao VI."],
+          ["2. Monte", "Coloque uma foto em cada quadro e arraste para enquadrar."],
+          ["3. Baixe", "Edite o texto e baixe a imagem pronta para postar."],
+        ].map(([title, text]) => (
+          <div key={title} className="rounded-xl border border-white/10 p-5">
+            <h3 className="font-display text-xl uppercase">{title}</h3>
+            <p className="mt-2 text-white/70">{text}</p>
+          </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="faq-titulo" className="mt-16 max-w-3xl">
+        <h2 id="faq-titulo" className="mb-4 text-2xl font-bold">
+          Perguntas frequentes
+        </h2>
+        <div className="divide-y divide-white/10 rounded-xl border border-white/10">
+          {faq.map((item) => (
+            <details key={item.question} className="group p-4">
+              <summary className="cursor-pointer font-semibold">{item.question}</summary>
+              <p className="mt-2 text-white/70">{item.answer}</p>
+            </details>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }

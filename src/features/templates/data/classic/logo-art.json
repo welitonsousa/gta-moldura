@@ -1,0 +1,261 @@
+{
+  "gta-3": {
+    "grand": {
+      "src": "/frames/classic/gta-3/grand.png",
+      "x": 246,
+      "y": 199,
+      "width": 537,
+      "height": 240.6,
+      "inkLeft": 267,
+      "inkRight": 762,
+      "inkTop": 220,
+      "baseline": 379
+    },
+    "theft": {
+      "src": "/frames/classic/gta-3/theft.png",
+      "x": 339,
+      "y": 369.6,
+      "width": 553,
+      "height": 203.4,
+      "inkLeft": 360,
+      "inkRight": 871,
+      "inkTop": 390.6,
+      "baseline": 552
+    },
+    "auto": {
+      "src": "/frames/classic/gta-3/auto.png",
+      "x": 196,
+      "y": 548,
+      "width": 441,
+      "height": 169,
+      "inkLeft": 217,
+      "inkRight": 616,
+      "inkTop": 569,
+      "baseline": 696
+    },
+    "subtitle": {
+      "src": "/frames/classic/gta-3/subtitle.png",
+      "x": 634,
+      "y": 548,
+      "width": 219,
+      "height": 169,
+      "inkLeft": 655,
+      "inkRight": 832,
+      "inkTop": 569,
+      "baseline": 696
+    }
+  },
+  "gta-vice-city": {
+    "grand": {
+      "src": "/frames/classic/gta-vice-city/grand.png",
+      "x": 234,
+      "y": 204,
+      "width": 561,
+      "height": 243.1,
+      "inkLeft": 255,
+      "inkRight": 774,
+      "inkTop": 225,
+      "baseline": 386
+    },
+    "theft": {
+      "src": "/frames/classic/gta-vice-city/theft.png",
+      "x": 309,
+      "y": 376.9,
+      "width": 606,
+      "height": 220.1,
+      "inkLeft": 330,
+      "inkRight": 894,
+      "inkTop": 397.9,
+      "baseline": 576
+    },
+    "auto": {
+      "src": "/frames/classic/gta-vice-city/auto.png",
+      "x": 294,
+      "y": 568,
+      "width": 464,
+      "height": 173,
+      "inkLeft": 315,
+      "inkRight": 737,
+      "inkTop": 589,
+      "baseline": 720
+    }
+  },
+  "gta-san-andreas": {
+    "grand": {
+      "src": "/frames/classic/gta-san-andreas/grand.png",
+      "x": 232,
+      "y": 183,
+      "width": 528,
+      "height": 234.4,
+      "inkLeft": 253,
+      "inkRight": 739,
+      "inkTop": 204,
+      "baseline": 358
+    },
+    "theft": {
+      "src": "/frames/classic/gta-san-andreas/theft.png",
+      "x": 304,
+      "y": 355.3,
+      "width": 535,
+      "height": 197.7,
+      "inkLeft": 325,
+      "inkRight": 818,
+      "inkTop": 376.3,
+      "baseline": 532
+    },
+    "auto": {
+      "src": "/frames/classic/gta-san-andreas/auto.png",
+      "x": 284,
+      "y": 539,
+      "width": 434,
+      "height": 165,
+      "inkLeft": 305,
+      "inkRight": 697,
+      "inkTop": 560,
+      "baseline": 683
+    },
+    "subtitle": {
+      "src": "/frames/classic/gta-san-andreas/subtitle.png",
+      "x": 62,
+      "y": 500,
+      "width": 950,
+      "height": 476,
+      "inkLeft": 158,
+      "inkRight": 916,
+      "inkTop": 596,
+      "baseline": 880,
+      "scaleX": 0.815
+    }
+  },
+  "gta-4": {
+    "grand": {
+      "src": "/frames/classic/gta-4/grand.png",
+      "x": 146,
+      "y": 277,
+      "width": 611,
+      "height": 264.3,
+      "inkLeft": 167,
+      "inkRight": 736,
+      "inkTop": 298,
+      "baseline": 476
+    },
+    "theft": {
+      "src": "/frames/classic/gta-4/theft.png",
+      "x": 251,
+      "y": 474,
+      "width": 631,
+      "height": 228,
+      "inkLeft": 272,
+      "inkRight": 861,
+      "inkTop": 495,
+      "baseline": 681
+    },
+    "auto": {
+      "src": "/frames/classic/gta-4/auto.png",
+      "x": 143,
+      "y": 683,
+      "width": 498,
+      "height": 190,
+      "inkLeft": 164,
+      "inkRight": 620,
+      "inkTop": 704,
+      "baseline": 852
+    },
+    "subtitle": {
+      "src": "/frames/classic/gta-4/subtitle.png",
+      "x": 628,
+      "y": 680,
+      "width": 370,
+      "height": 264,
+      "inkLeft": 650,
+      "inkRight": 976,
+      "inkTop": 702,
+      "baseline": 922
+    }
+  },
+  "gta-5": {
+    "grand": {
+      "src": "/frames/classic/gta-5/grand.png",
+      "x": 192,
+      "y": 270,
+      "width": 565,
+      "height": 255.6,
+      "inkLeft": 213,
+      "inkRight": 736,
+      "inkTop": 291,
+      "baseline": 462
+    },
+    "theft": {
+      "src": "/frames/classic/gta-5/theft.png",
+      "x": 285,
+      "y": 457.2,
+      "width": 586,
+      "height": 213.8,
+      "inkLeft": 306,
+      "inkRight": 850,
+      "inkTop": 478.2,
+      "baseline": 650
+    },
+    "auto": {
+      "src": "/frames/classic/gta-5/auto.png",
+      "x": 188,
+      "y": 646,
+      "width": 462,
+      "height": 180,
+      "inkLeft": 209,
+      "inkRight": 629,
+      "inkTop": 667,
+      "baseline": 805,
+      "scaleX": 0.949
+    },
+    "emblem": {
+      "src": "/frames/classic/gta-5/emblem.png",
+      "x": 589,
+      "y": 656,
+      "width": 342,
+      "height": 277.7
+    }
+  },
+  "gta-6": {
+    "vi": {
+      "src": "/frames/classic/gta-6/vi.png",
+      "x": 178,
+      "y": 311,
+      "width": 640,
+      "height": 484.9
+    },
+    "grand": {
+      "src": "/frames/classic/gta-6/grand.png",
+      "x": 330,
+      "y": 349,
+      "width": 382,
+      "height": 169.4,
+      "inkLeft": 346,
+      "inkRight": 696,
+      "inkTop": 365,
+      "baseline": 475
+    },
+    "theft": {
+      "src": "/frames/classic/gta-6/theft.png",
+      "x": 396,
+      "y": 462.3,
+      "width": 392,
+      "height": 145.7,
+      "inkLeft": 412,
+      "inkRight": 772,
+      "inkTop": 478.3,
+      "baseline": 592
+    },
+    "auto": {
+      "src": "/frames/classic/gta-6/auto.png",
+      "x": 384,
+      "y": 584,
+      "width": 314,
+      "height": 122,
+      "inkLeft": 400,
+      "inkRight": 682,
+      "inkTop": 600,
+      "baseline": 690
+    }
+  }
+}

@@ -1,0 +1,115 @@
+"use client";
+
+import type Konva from "konva";
+import { useCallback, type RefObject } from "react";
+import { Image as KonvaImage, Layer, Rect, Stage } from "react-konva";
+import type { KonvaEventObject } from "konva/lib/Node";
+import { withBasePath } from "@/config/site";
+import { overElements, slotPlaceholder, underDecorations } from "@/features/templates/render";
+import { frameFonts } from "@/lib/fonts";
+import { useFontsReady } from "../../hooks/use-fonts-ready";
+import { useHtmlImage } from "../../hooks/use-html-image";
+import { useEditor } from "../../store/editor-context";
+import { konvaFillProps } from "./konva-fill";
+import { DecorationNode, TextNode } from "./OverlayNodes";
+import { SlotNode } from "./SlotNode";
+
+interface Props {
+  stageRef: RefObject<Konva.Stage | null>;
+  /** Largura disponível na tela, em pixels CSS. */
+  displayWidth: number;
+  onRequestFile: (slotId: string) => void;
+}
+
+const BACKGROUND_NAME = "frame-background";
+
+export function FrameCanvas({ stageRef, displayWidth, onRequestFile }: Props) {
+  const template = useEditor((s) => s.template);
+  const doc = useEditor((s) => s.doc);
+  const selectedSlotId = useEditor((s) => s.selectedSlotId);
+  const selectSlot = useEditor((s) => s.selectSlot);
+  const updateSlotImage = useEditor((s) => s.updateSlotImage);
+
+  const fontsReady = useFontsReady(template.texts.map((t) => frameFonts[t.font]));
+  const backgroundImage = useHtmlImage(
+    template.backgroundImage ? withBasePath(template.backgroundImage) : undefined,
+  );
+  const overlayImage = useHtmlImage(
+    template.overlayImage ? withBasePath(template.overlayImage) : undefined,
+  );
+
+  const { width, height } = template.canvas;
+  const scale = displayWidth / width;
+
+  const handleMoveImage = useCallback(
+    (slotId: string, offsetX: number, offsetY: number) =>
+      updateSlotImage(slotId, { offsetX, offsetY }),
+    [updateSlotImage],
+  );
+
+  const handleStagePointer = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
+    const target = e.target;
+    if (target === target.getStage() || target.name() === BACKGROUND_NAME) selectSlot(null);
+  };
+
+  if (displayWidth <= 0) return null;
+
+  return (
+    <Stage
+      ref={stageRef}
+      width={displayWidth}
+      height={height * scale}
+      scaleX={scale}
+      scaleY={scale}
+      onMouseDown={handleStagePointer}
+      onTouchStart={handleStagePointer}
+    >
+      <Layer>
+        <Rect
+          name={BACKGROUND_NAME}
+          width={width}
+          height={height}
+          {...konvaFillProps(template.background, { x: 0, y: 0, width, height })}
+        />
+        {backgroundImage && (
+          <KonvaImage image={backgroundImage} width={width} height={height} listening={false} />
+        )}
+        {underDecorations(template).map((d) => (
+          <DecorationNode key={d.id} def={d} />
+        ))}
+
+        {template.slots.map((slot) => (
+          <SlotNode
+            key={slot.id}
+            slot={slot}
+            style={template.slotStyle}
+            placeholder={slotPlaceholder(template, slot)}
+            filter={doc.filtersEnabled && !doc.slots[slot.id]?.filterOff ? slot.filter : undefined}
+            image={doc.slots[slot.id]}
+            selected={selectedSlotId === slot.id}
+            viewScale={scale}
+            onSelect={selectSlot}
+            onRequestFile={onRequestFile}
+            onMoveImage={handleMoveImage}
+          />
+        ))}
+
+        {overlayImage && (
+          <KonvaImage image={overlayImage} width={width} height={height} listening={false} />
+        )}
+
+        {overElements(template).map((el) => {
+          if (el.kind === "decoration") {
+            const linked = el.def.followsText;
+            if (linked && doc.texts[linked]?.visible === false) return null;
+            return <DecorationNode key={el.def.id} def={el.def} />;
+          }
+          const state = doc.texts[el.def.id];
+          if (!state?.visible) return null;
+          // A chave muda quando as fontes carregam, para medir o texto com a fonte certa.
+          return <TextNode key={`${el.def.id}-${fontsReady}`} def={el.def} state={state} />;
+        })}
+      </Layer>
+    </Stage>
+  );
+}

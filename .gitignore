@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Fontes licenciadas: uso local para gerar a arte do logo. NUNCA publicar.
+/fonts-licenciadas/
