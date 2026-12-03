@@ -48,10 +48,12 @@ export function applyTritone(data: Uint8ClampedArray, filter: SlotFilter): void 
   }
 }
 
-const cache = new WeakMap<HTMLImageElement, Map<string, HTMLCanvasElement>>();
+type Source = HTMLImageElement | HTMLCanvasElement;
+
+const cache = new WeakMap<Source, Map<string, HTMLCanvasElement>>();
 
 /** Versão filtrada da imagem (com cache por imagem e por filtro). */
-export function getFilteredImage(image: HTMLImageElement, filter: SlotFilter): HTMLCanvasElement {
+export function getFilteredImage(image: Source, filter: SlotFilter): HTMLCanvasElement {
   const key = JSON.stringify(filter);
   let byFilter = cache.get(image);
   if (!byFilter) {
@@ -62,8 +64,8 @@ export function getFilteredImage(image: HTMLImageElement, filter: SlotFilter): H
   if (cached) return cached;
 
   const canvas = document.createElement("canvas");
-  canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
+  canvas.width = image instanceof HTMLImageElement ? image.naturalWidth : image.width;
+  canvas.height = image instanceof HTMLImageElement ? image.naturalHeight : image.height;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) return canvas;
   ctx.drawImage(image, 0, 0);

@@ -95,6 +95,21 @@ Cada quadro pode ter um filtro (`filter` em `SlotDef`). O GTA III usa um filtro 
 quadro, com as cores da capa original. O usuário pode desligar os filtros para todas as fotos ou
 só para uma.
 
+## Estilo desenho
+
+Cada foto pode virar ilustração, no estilo das artes do San Andreas (`SlotImage.cartoon`).
+O efeito fica em `src/features/editor/lib/cartoon.ts` e roda num Web Worker
+(`cartoon.worker.ts`), sem travar a tela e sem enviar nada para servidor:
+
+1. **Cor automática:** estica cada canal, o que corrige fotos lavadas ou azuladas.
+2. **Tinta lisa:** duas passadas de filtro guiado alisam pele, céu e roupa, mantendo as bordas.
+3. **Cores de ilustração:** mais contraste e saturação, tom quente, sombras marrons e luz em
+   faixas (cel shading).
+4. **Traço de tinta:** a diferença entre duas gaussianas vira linha escura nas bordas.
+
+A foto é reduzida para no máximo 1200px antes do efeito (cerca de 0,2 s por foto). Antes de
+exportar, o editor espera terminar as fotos que ainda estão sendo desenhadas.
+
 ## Como adicionar uma moldura
 
 1. Crie um arquivo em `src/features/templates/data/<coleção>/` exportando um `FrameTemplate`.

@@ -10,6 +10,8 @@ export interface SlotImage {
   offsetY: number;
   /** O usuário desligou o filtro de cor da capa só nesta foto. */
   filterOff?: boolean;
+  /** Foto transformada em desenho, no estilo das ilustrações do GTA San Andreas. */
+  cartoon?: boolean;
 }
 
 /**

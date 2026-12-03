@@ -14,6 +14,12 @@ export function SlotPanel({ onReplace }: { onReplace: (slotId: string) => void }
   const removeSlotImage = useEditor((s) => s.removeSlotImage);
   const filtersEnabled = useEditor((s) => s.doc.filtersEnabled);
   const setSlotFilterOff = useEditor((s) => s.setSlotFilterOff);
+  const setCartoon = useEditor((s) => s.setCartoon);
+  const filledCount = useEditor((s) => Object.values(s.doc.slots).filter(Boolean).length);
+  const cartoonCount = useEditor(
+    (s) => Object.values(s.doc.slots).filter((img) => img?.cartoon).length,
+  );
+  const allCartoon = cartoonCount === filledCount;
 
   const slotIndex = template.slots.findIndex((s) => s.id === selectedSlotId);
   const slot = template.slots[slotIndex];
@@ -65,6 +71,43 @@ export function SlotPanel({ onReplace }: { onReplace: (slotId: string) => void }
           className="w-full accent-[var(--accent)]"
         />
       </label>
+      <div className="mb-4 rounded-lg border border-white/10 bg-black/20">
+        <label className="flex cursor-pointer items-start gap-3 p-3">
+          <span className="flex-1 text-sm">
+            <span className="font-medium text-white/90">Estilo desenho</span>
+            <span className="mt-0.5 block text-xs leading-relaxed text-white/55">
+              Vira ilustração com cores chapadas e traço de tinta, como as artes do San Andreas.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={Boolean(image.cartoon)}
+            onChange={(e) => setCartoon(slot.id, e.target.checked)}
+            className="peer sr-only"
+          />
+          <span
+            aria-hidden="true"
+            className="relative mt-0.5 h-5 w-9 shrink-0 rounded-full bg-white/15 transition peer-checked:bg-[var(--accent)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent)]/60 after:absolute after:top-0.5 after:left-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-4"
+          />
+        </label>
+        {filledCount > 1 && (
+          <div className="flex items-center justify-between border-t border-white/10 px-3 py-2 text-xs">
+            <span className="text-white/50">
+              {allCartoon
+                ? "Todas as fotos em desenho"
+                : `${cartoonCount} de ${filledCount} fotos em desenho`}
+            </span>
+            <button
+              type="button"
+              onClick={() => setCartoon(null, !allCartoon)}
+              className="font-semibold text-[var(--accent)] transition hover:brightness-125"
+            >
+              {allCartoon ? "Tirar de todas" : "Aplicar em todas"}
+            </button>
+          </div>
+        )}
+      </div>
       {slot.filter && filtersEnabled && (
         <label className="mb-4 flex cursor-pointer items-center gap-2 text-sm text-white/80">
           <input

@@ -6,6 +6,7 @@ import { Group, Image as KonvaImage, Line, Rect, Text } from "react-konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { SlotDef, SlotFilter, SlotStyle } from "@/features/templates/types";
 import { UI_ONLY_NAME } from "@/features/export/export-stage";
+import { useCartoonImage } from "../../hooks/use-cartoon-image";
 import { useHtmlImage } from "../../hooks/use-html-image";
 import { getFilteredImage } from "../../lib/filters";
 import { fitImage, offsetFromPosition } from "../../lib/geometry";
@@ -46,9 +47,12 @@ function SlotNodeImpl({
 }: Props) {
   const { width, height } = slot;
   const htmlImage = useHtmlImage(image?.src);
+  // Enquanto o desenho é gerado, o quadro mostra a foto original.
+  const cartoon = useCartoonImage(htmlImage, Boolean(image?.cartoon));
+  const baseImage = cartoon.image ?? htmlImage;
   const shownImage = useMemo(
-    () => (htmlImage && filter ? getFilteredImage(htmlImage, filter) : htmlImage),
-    [htmlImage, filter],
+    () => (baseImage && filter ? getFilteredImage(baseImage, filter) : baseImage),
+    [baseImage, filter],
   );
   const box = { width, height };
   const natural = image ? { width: image.naturalWidth, height: image.naturalHeight } : null;
@@ -137,6 +141,24 @@ function SlotNodeImpl({
           )
         )}
       </Group>
+
+      {cartoon.pending && (
+        <Text
+          name={UI_ONLY_NAME}
+          listening={false}
+          width={width}
+          height={height}
+          align="center"
+          verticalAlign="middle"
+          text="Desenhando…"
+          fontSize={labelSize}
+          fill="#ffffff"
+          fontStyle="bold"
+          shadowColor="#000000"
+          shadowBlur={8}
+          shadowOpacity={0.9}
+        />
+      )}
 
       {style.borderWidth > 0 && (
         <Rect

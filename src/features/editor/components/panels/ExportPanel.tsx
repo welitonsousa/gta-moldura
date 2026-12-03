@@ -11,6 +11,7 @@ import {
   shareBlob,
   type ExportFormat,
 } from "@/features/export/export-stage";
+import { whenCartoonsReady } from "../../lib/cartoon-image";
 import { useEditor } from "../../store/editor-context";
 
 const noopSubscribe = () => () => {};
@@ -32,6 +33,9 @@ export function ExportPanel({ stageRef }: { stageRef: RefObject<Konva.Stage | nu
     setError(null);
     selectSlot(null);
     try {
+      // Fotos ainda virando desenho: espera terminar e o canvas redesenhar.
+      await whenCartoonsReady();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const blob = await renderStage(stage, template.canvas.width, format);
       await action(blob);
     } catch {

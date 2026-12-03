@@ -44,6 +44,8 @@ export interface EditorState {
   setFiltersEnabled: (enabled: boolean) => void;
   /** Liga ou desliga o filtro de cor só na foto deste quadro. */
   setSlotFilterOff: (slotId: string, off: boolean) => void;
+  /** Liga ou desliga o efeito desenho numa foto, ou em todas (`slotId` null). */
+  setCartoon: (slotId: string | null, on: boolean) => void;
   clearAll: () => void;
   undo: () => void;
   redo: () => void;
@@ -171,6 +173,19 @@ export function createEditorStore(template: FrameTemplate, initialDoc?: EditorDo
         const current = doc.slots[slotId];
         if (!current || Boolean(current.filterOff) === off) return;
         commit({ ...doc, slots: { ...doc.slots, [slotId]: { ...current, filterOff: off } } });
+      },
+
+      setCartoon: (slotId, on) => {
+        const { doc } = get();
+        const ids = slotId ? [slotId] : Object.keys(doc.slots);
+        const changed = ids.filter((id) => {
+          const image = doc.slots[id];
+          return image && Boolean(image.cartoon) !== on;
+        });
+        if (changed.length === 0) return;
+        const slots = { ...doc.slots };
+        for (const id of changed) slots[id] = { ...slots[id]!, cartoon: on };
+        commit({ ...doc, slots });
       },
 
       clearAll: () => commit(createInitialDoc(template)),

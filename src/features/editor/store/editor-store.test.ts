@@ -38,6 +38,23 @@ describe("editor store", () => {
     });
   });
 
+  it("liga o estilo desenho numa foto ou em todas, com desfazer", () => {
+    const store = createEditorStore(gta5);
+    const [a, b] = gta5.slots.map((s) => s.id);
+    store.getState().setSlotImage(a, image("a"));
+    store.getState().setSlotImage(b, image("b"));
+
+    store.getState().setCartoon(a, true);
+    expect(store.getState().doc.slots[a]?.cartoon).toBe(true);
+    expect(store.getState().doc.slots[b]?.cartoon).toBeFalsy();
+
+    store.getState().setCartoon(null, true);
+    expect(store.getState().doc.slots[b]?.cartoon).toBe(true);
+    store.getState().undo();
+    expect(store.getState().doc.slots[b]?.cartoon).toBeFalsy();
+    expect(store.getState().doc.slots[a]?.cartoon).toBe(true);
+  });
+
   it("desfaz e refaz a colocação de uma foto", () => {
     const store = createEditorStore(gta5);
     store.getState().setSlotImage("slot-1", image("a"));
