@@ -15,7 +15,7 @@ export const fontMetrics: Record<FontKey, { ascent: number; descent: number }> =
   bebas: { ascent: 0.9, descent: 0.3 },
   logo: { ascent: 0.84, descent: 0.27 },
   script: { ascent: 0.98, descent: 0.42 },
-  blackletter: { ascent: 0.78, descent: 0.25 },
+  blackletter: { ascent: 0.747, descent: 0.278 },
   slab: { ascent: 1.04, descent: 0.33 },
 };
 
@@ -36,6 +36,6 @@ export const fontAscender: Record<FontKey, number> = {
   bebas: 0.7,
   logo: 0.64,
   script: 0.75,
-  blackletter: 0.72,
+  blackletter: 0.743,
   slab: 0.78,
 };

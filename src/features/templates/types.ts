@@ -102,6 +102,11 @@ export interface TextDef {
    * O texto fica centralizado na curva e diminui sozinho se não couber nela.
    */
   curve?: [number, number, number, number, number, number];
+  /**
+   * Curvatura inicial no editor (-100 a 100, ver `bendCurve`), para o texto editado seguir
+   * o mesmo arco da arte (ex.: "San Andreas").
+   */
+  bend?: number;
 }
 
 interface DecorationBase {

@@ -1,5 +1,7 @@
 import { createStore } from "zustand/vanilla";
+import { textsInDrawOrder } from "@/features/templates/render";
 import type { FrameTemplate } from "@/features/templates/types";
+import { createTextState, textStateFromDef } from "../lib/text-items";
 import type { EditorDoc, SlotImage, TextState } from "./types";
 
 const HISTORY_LIMIT = 60;
@@ -26,7 +28,17 @@ export interface EditorState {
   removeSlotImage: (slotId: string) => void;
   /** Distribui as fotos atuais em ordem aleatória entre os espaços preenchidos. */
   shuffleImages: () => void;
-  updateText: (textId: string, patch: Partial<TextState>, options?: { record?: boolean }) => void;
+  updateText: (
+    textId: string,
+    patch: Partial<Omit<TextState, "id" | "templateId">>,
+    options?: { record?: boolean },
+  ) => void;
+  /** Adiciona um texto novo no centro da moldura e devolve o id dele. */
+  addText: () => string;
+  removeText: (textId: string) => void;
+  /** Leva o texto para frente (+1) ou para trás (-1) na ordem de desenho. */
+  moveText: (textId: string, direction: 1 | -1) => void;
+  /** Volta à lista de textos original da moldura. */
   resetTexts: () => void;
   /** Liga ou desliga os filtros de cor da capa para todas as fotos. */
   setFiltersEnabled: (enabled: boolean) => void;
@@ -40,17 +52,8 @@ export interface EditorState {
 export function createInitialDoc(template: FrameTemplate): EditorDoc {
   return {
     slots: {},
-    texts: Object.fromEntries(
-      template.texts.map((t) => [
-        t.id,
-        {
-          content: t.defaultContent,
-          visible: t.visibleByDefault !== false,
-          color: t.color,
-          fontSize: t.fontSize,
-        },
-      ]),
-    ),
+    // A lista já sai na ordem de desenho: o último texto fica na frente.
+    texts: textsInDrawOrder(template).map(textStateFromDef),
     filtersEnabled: true,
   };
 }
@@ -122,12 +125,34 @@ export function createEditorStore(template: FrameTemplate, initialDoc?: EditorDo
 
       updateText: (textId, patch, options) => {
         const { doc } = get();
-        const current = doc.texts[textId];
-        if (!current) return;
+        if (!doc.texts.some((t) => t.id === textId)) return;
         commit(
-          { ...doc, texts: { ...doc.texts, [textId]: { ...current, ...patch } } },
+          { ...doc, texts: doc.texts.map((t) => (t.id === textId ? { ...t, ...patch } : t)) },
           options?.record ?? true,
         );
+      },
+
+      addText: () => {
+        const { doc } = get();
+        const text = createTextState(template, doc.texts);
+        commit({ ...doc, texts: [...doc.texts, text] });
+        return text.id;
+      },
+
+      removeText: (textId) => {
+        const { doc } = get();
+        if (!doc.texts.some((t) => t.id === textId)) return;
+        commit({ ...doc, texts: doc.texts.filter((t) => t.id !== textId) });
+      },
+
+      moveText: (textId, direction) => {
+        const { doc } = get();
+        const from = doc.texts.findIndex((t) => t.id === textId);
+        const to = from + direction;
+        if (from < 0 || to < 0 || to >= doc.texts.length) return;
+        const texts = [...doc.texts];
+        [texts[from], texts[to]] = [texts[to], texts[from]];
+        commit({ ...doc, texts });
       },
 
       resetTexts: () => {

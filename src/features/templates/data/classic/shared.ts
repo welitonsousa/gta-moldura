@@ -119,7 +119,15 @@ interface ArtTextOptions {
   font?: FontKey;
   color?: string;
   stroke?: { color: string; width: number };
+  shadow?: TextDef["shadow"];
   z?: number;
+  /**
+   * Para arte em arco, a altura da arte inclui a curva: informe o tamanho e o topo do
+   * texto substituto (e a curvatura inicial) diretamente.
+   */
+  fontSize?: number;
+  y?: number;
+  bend?: number;
 }
 
 const LOGO_BOX_WIDTH = 900;
@@ -136,7 +144,7 @@ export function artText(slug: string, id: string, options: ArtTextOptions): Text
   }
   const font = options.font ?? "logo";
   // Mesma altura de letra alta (topo até a base) da arte original.
-  const fontSize = Math.round((baseline! - inkTop!) / fontAscender[font]);
+  const fontSize = options.fontSize ?? Math.round((baseline! - inkTop!) / fontAscender[font]);
   const cx = (inkLeft! + inkRight!) / 2;
   return {
     id,
@@ -146,13 +154,15 @@ export function artText(slug: string, id: string, options: ArtTextOptions): Text
     fontSize,
     color: options.color ?? "#ffffff",
     x: cx - LOGO_BOX_WIDTH / 2,
-    y: Math.round(baseline! - baselineOffset(font, fontSize)),
+    y: options.y ?? Math.round(baseline! - baselineOffset(font, fontSize)),
     width: LOGO_BOX_WIDTH,
     align: "center",
     stroke: options.stroke ?? { color: "#000000", width: 12 },
     art: toArtImage(art),
     ...(art.scaleX ? { scaleX: art.scaleX } : {}),
     ...(options.z !== undefined ? { z: options.z } : {}),
+    ...(options.shadow ? { shadow: options.shadow } : {}),
+    ...(options.bend !== undefined ? { bend: options.bend } : {}),
   };
 }
 

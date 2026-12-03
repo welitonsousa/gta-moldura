@@ -3,6 +3,9 @@ import { gta5Minimalista as gta5 } from "@/features/templates/data/minimalist/gt
 import { createEditorStore } from "./editor-store";
 import type { SlotImage } from "./types";
 
+const text = (store: ReturnType<typeof createEditorStore>, id: string) =>
+  store.getState().doc.texts.find((t) => t.id === id);
+
 const image = (src: string): SlotImage => ({
   src,
   naturalWidth: 800,
@@ -15,11 +18,23 @@ const image = (src: string): SlotImage => ({
 describe("editor store", () => {
   it("começa com os textos padrão da moldura", () => {
     const store = createEditorStore(gta5);
-    expect(store.getState().doc.texts.subtitle).toEqual({
+    const { texts } = store.getState().doc;
+    expect(texts.map((t) => t.id)).toEqual(gta5.texts.map((t) => t.id));
+    const def = gta5.texts.find((t) => t.id === "subtitle")!;
+    expect(text(store, "subtitle")).toEqual({
+      id: "subtitle",
+      templateId: "subtitle",
+      label: def.label,
       content: "V",
       visible: true,
       color: "#5fbf3f",
       fontSize: 220,
+      font: def.font,
+      x: def.x + def.width / 2,
+      y: def.y,
+      curve: 0,
+      strokeColor: def.stroke?.color ?? "#000000",
+      strokeWidth: def.stroke?.width ?? 0,
     });
   });
 
@@ -42,10 +57,10 @@ describe("editor store", () => {
     for (const content of ["M", "Me", "Meu"]) {
       updateText("title", { content }, { record: false });
     }
-    expect(store.getState().doc.texts.title.content).toBe("Meu");
+    expect(text(store, "title")?.content).toBe("Meu");
 
     store.getState().undo();
-    expect(store.getState().doc.texts.title.content).toBe("Grand Theft Auto");
+    expect(text(store, "title")?.content).toBe("Grand Theft Auto");
     expect(store.getState().past).toHaveLength(0);
   });
 
@@ -68,12 +83,43 @@ describe("editor store", () => {
 
   it("restaura os textos padrão", () => {
     const store = createEditorStore(gta5);
-    store.getState().updateText("title", { content: "Outro", visible: false });
+    store.getState().updateText("title", { content: "Outro", visible: false, font: "pacifico" });
+    store.getState().addText();
+    store.getState().removeText("subtitle");
     store.getState().resetTexts();
-    expect(store.getState().doc.texts.title).toMatchObject({
+    expect(store.getState().doc.texts.map((t) => t.id)).toEqual(gta5.texts.map((t) => t.id));
+    expect(text(store, "title")).toMatchObject({
       content: "Grand Theft Auto",
       visible: true,
+      font: gta5.texts.find((t) => t.id === "title")!.font,
     });
+  });
+
+  it("adiciona, edita, reordena e remove textos, com desfazer", () => {
+    const store = createEditorStore(gta5);
+    const count = gta5.texts.length;
+    const id = store.getState().addText();
+    expect(store.getState().doc.texts).toHaveLength(count + 1);
+    expect(text(store, id)).toMatchObject({ label: "Texto 1", visible: true });
+    expect(text(store, id)?.templateId).toBeUndefined();
+    // O próximo texto ganha outro id e outro nome.
+    const id2 = store.getState().addText();
+    expect(id2).not.toBe(id);
+    expect(text(store, id2)?.label).toBe("Texto 2");
+
+    store.getState().updateText(id, { font: "pacifico", x: 100, y: 200, fontSize: 50 });
+    expect(text(store, id)).toMatchObject({ font: "pacifico", x: 100, y: 200, fontSize: 50 });
+
+    store.getState().moveText(id2, -1);
+    expect(store.getState().doc.texts.at(-1)?.id).toBe(id);
+    // Já está no fim: nada muda.
+    store.getState().moveText(id, 1);
+    expect(store.getState().doc.texts.at(-1)?.id).toBe(id);
+
+    store.getState().removeText(id);
+    expect(text(store, id)).toBeUndefined();
+    store.getState().undo();
+    expect(text(store, id)?.font).toBe("pacifico");
   });
 
   it("liga e desliga os filtros de cor, no geral e por foto, com desfazer", () => {

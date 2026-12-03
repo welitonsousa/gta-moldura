@@ -61,11 +61,21 @@ Isso gera `public/frames/classic/<moldura>/*.png` e o manifesto
 no repositório, então o deploy não precisa das fontes.
 
 - **Por que imagem e não webfont:** a licença Desktop da Pricedown permite letreiro fixo em
-  imagens, mas não o uso como webfont. A Beckett é gratuita para uso pessoal (uso comercial pede
-  doação ao autor). As licenças estão em `fonts-licenciadas/licencas/`.
+  imagens, mas não o uso como webfont. As licenças estão em `fonts-licenciadas/licencas/`.
+- **Beckett (San Andreas):** é freeware para uso pessoal, e o autor pede doação para uso
+  comercial. A licença não proíbe webfont, só alterar a fonte ou distribuí-la sem parte dos
+  caracteres. Por isso ela é servida inteira, sem subset, por `next/font/local`
+  (`src/lib/fonts-files/beckett.ttf`, com a licença ao lado), e o texto editado usa a fonte real.
 - **Onde ajustar:** posições e estilos em `scripts/logo-art/spec.mjs`, medidos nas capas.
 - **Texto editado:** quando o usuário muda uma linha do logo, ela passa a ser desenhada com uma
-  fonte gratuita parecida (Passion One, UnifrakturMaguntia), na mesma posição.
+  fonte gratuita parecida (Passion One), na mesma posição. O "San Andreas" editado usa a própria
+  Beckett.
+- **Lista de textos:** no editor, os textos da moldura são só a lista inicial
+  (`src/features/editor/lib/text-items.ts`). O usuário pode adicionar e remover textos, trocar
+  a fonte (lista única `fontOptions`, com nomes como "Grand Theft Auto" e "San Andreas"), curvar
+  (de -100, arco para baixo, a 100, arco para cima), mudar a cor e a espessura do contorno, mudar a ordem e mover cada um (arrastando ou pelos
+  controles). A arte original continua aparecendo enquanto o texto mantém conteúdo, cor e fonte
+  da capa, mesmo depois de movido.
 - **Desenhos que não são fonte:** o emblema do V (GTA V), o "III", o "IV" e o "VI" são formas
   desenhadas pelo script ou pelo editor.
 

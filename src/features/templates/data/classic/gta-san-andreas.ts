@@ -34,8 +34,16 @@ export const gtaSanAndreas: FrameTemplate = {
       label: "Subtítulo",
       content: "San Andreas",
       font: "blackletter",
-      stroke: { color: "#000000", width: 9 },
+      // Como na arte: letras pretas, contorno branco e borda preta (a sombra).
+      color: "#000000",
+      stroke: { color: "#ffffff", width: 7 },
+      shadow: { color: "#000000", blur: 6, offsetX: 0, offsetY: 0 },
       z: 11,
+      // Mesmo tamanho de letra da arte (altura 172 px na Beckett, ver scripts/logo-art) e o
+      // mesmo arco: base em 870 nas pontas e 819 no meio.
+      fontSize: 231,
+      y: 675,
+      bend: 18,
     }),
   ],
   seo: {

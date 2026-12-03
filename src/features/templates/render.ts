@@ -11,21 +11,51 @@ export type OverElement =
 const DEFAULT_TEXT_Z = 10;
 const DEFAULT_DECORATION_Z = 0;
 
-/** Elementos desenhados por cima das fotos, já na ordem certa (estável para z iguais). */
-export function overElements(template: FrameTemplate): OverElement[] {
+/** z de um texto da moldura. */
+export function textZ(def: TextDef): number {
+  return def.z ?? DEFAULT_TEXT_Z;
+}
+
+/** Textos da moldura na ordem de desenho (z, depois a ordem do arquivo). */
+export function textsInDrawOrder(template: FrameTemplate): TextDef[] {
+  return template.texts
+    .map((def, order) => ({ def, order }))
+    .sort((a, b) => textZ(a.def) - textZ(b.def) || a.order - b.order)
+    .map(({ def }) => def);
+}
+
+/**
+ * Elementos desenhados por cima das fotos, já na ordem certa (estável para z iguais).
+ *
+ * Com `texts` (a lista editada pelo usuário), os textos são desenhados na ordem da lista,
+ * em bloco: decorações com z menor que o do primeiro texto da moldura ficam atrás deles,
+ * as demais ficam na frente.
+ */
+export function overElements(template: FrameTemplate, texts?: TextDef[]): OverElement[] {
+  const decorations = (template.decorations ?? [])
+    .filter((d) => d.layer === "over")
+    .map((def, order) => ({ def, order, z: def.z ?? DEFAULT_DECORATION_Z }))
+    .sort((a, b) => a.z - b.z || a.order - b.order);
+
+  if (texts) {
+    const textLayerZ = Math.min(DEFAULT_TEXT_Z, ...template.texts.map(textZ));
+    const asDecoration = ({ def }: { def: DecorationDef }): OverElement => ({
+      kind: "decoration",
+      def,
+    });
+    return [
+      ...decorations.filter((d) => d.z < textLayerZ).map(asDecoration),
+      ...texts.map((def): OverElement => ({ kind: "text", def })),
+      ...decorations.filter((d) => d.z >= textLayerZ).map(asDecoration),
+    ];
+  }
+
   const items: Array<OverElement & { z: number; order: number }> = [
-    ...(template.decorations ?? [])
-      .filter((d) => d.layer === "over")
-      .map((def, order) => ({
-        kind: "decoration" as const,
-        def,
-        z: def.z ?? DEFAULT_DECORATION_Z,
-        order,
-      })),
+    ...decorations.map(({ def, z, order }) => ({ kind: "decoration" as const, def, z, order })),
     ...template.texts.map((def, order) => ({
       kind: "text" as const,
       def,
-      z: def.z ?? DEFAULT_TEXT_Z,
+      z: textZ(def),
       order: 1000 + order,
     })),
   ];

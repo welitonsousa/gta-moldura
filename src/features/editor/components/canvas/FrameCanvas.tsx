@@ -1,7 +1,7 @@
 "use client";
 
 import type Konva from "konva";
-import { useCallback, type RefObject } from "react";
+import { useCallback, useMemo, type RefObject } from "react";
 import { Image as KonvaImage, Layer, Rect, Stage } from "react-konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { withBasePath } from "@/config/site";
@@ -9,6 +9,7 @@ import { overElements, slotPlaceholder, underDecorations } from "@/features/temp
 import { frameFonts } from "@/lib/fonts";
 import { useFontsReady } from "../../hooks/use-fonts-ready";
 import { useHtmlImage } from "../../hooks/use-html-image";
+import { resolveTextDef } from "../../lib/text-items";
 import { useEditor } from "../../store/editor-context";
 import { konvaFillProps } from "./konva-fill";
 import { DecorationNode, TextNode } from "./OverlayNodes";
@@ -29,8 +30,14 @@ export function FrameCanvas({ stageRef, displayWidth, onRequestFile }: Props) {
   const selectedSlotId = useEditor((s) => s.selectedSlotId);
   const selectSlot = useEditor((s) => s.selectSlot);
   const updateSlotImage = useEditor((s) => s.updateSlotImage);
+  const updateText = useEditor((s) => s.updateText);
 
-  const fontsReady = useFontsReady(template.texts.map((t) => frameFonts[t.font]));
+  // O usuário pode trocar para qualquer fonte do projeto: todas precisam estar carregadas.
+  const fontsReady = useFontsReady(Object.values(frameFonts));
+  const textDefs = useMemo(
+    () => doc.texts.map((t) => resolveTextDef(template, t)),
+    [doc.texts, template],
+  );
   const backgroundImage = useHtmlImage(
     template.backgroundImage ? withBasePath(template.backgroundImage) : undefined,
   );
@@ -46,6 +53,18 @@ export function FrameCanvas({ stageRef, displayWidth, onRequestFile }: Props) {
       updateSlotImage(slotId, { offsetX, offsetY }),
     [updateSlotImage],
   );
+
+  const handleMoveText = (textId: string, dx: number, dy: number) => {
+    const text = doc.texts.find((t) => t.id === textId);
+    if (!text) return;
+    // Mantém o texto alcançável: o centro não sai do canvas.
+    updateText(textId, {
+      x: Math.round(Math.min(width, Math.max(0, text.x + dx))),
+      y: Math.round(
+        Math.min(height - text.fontSize / 2, Math.max(-text.fontSize / 2, text.y + dy)),
+      ),
+    });
+  };
 
   const handleStagePointer = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     const target = e.target;
@@ -98,16 +117,26 @@ export function FrameCanvas({ stageRef, displayWidth, onRequestFile }: Props) {
           <KonvaImage image={overlayImage} width={width} height={height} listening={false} />
         )}
 
-        {overElements(template).map((el) => {
+        {overElements(template, textDefs).map((el) => {
           if (el.kind === "decoration") {
+            // Some junto com o texto da capa a que pertence (oculto ou removido).
             const linked = el.def.followsText;
-            if (linked && doc.texts[linked]?.visible === false) return null;
+            if (linked && !doc.texts.some((t) => t.templateId === linked && t.visible)) {
+              return null;
+            }
             return <DecorationNode key={el.def.id} def={el.def} />;
           }
-          const state = doc.texts[el.def.id];
+          const state = doc.texts.find((t) => t.id === el.def.id);
           if (!state?.visible) return null;
           // A chave muda quando as fontes carregam, para medir o texto com a fonte certa.
-          return <TextNode key={`${el.def.id}-${fontsReady}`} def={el.def} state={state} />;
+          return (
+            <TextNode
+              key={`${el.def.id}-${fontsReady}`}
+              def={el.def}
+              state={state}
+              onMove={(dx, dy) => handleMoveText(state.id, dx, dy)}
+            />
+          );
         })}
       </Layer>
     </Stage>
