@@ -30,7 +30,6 @@ export function FrameCanvas({ stageRef, displayWidth, onRequestFile }: Props) {
   const selectedSlotId = useEditor((s) => s.selectedSlotId);
   const selectSlot = useEditor((s) => s.selectSlot);
   const updateSlotImage = useEditor((s) => s.updateSlotImage);
-  const updateText = useEditor((s) => s.updateText);
 
   // O usuário pode trocar para qualquer fonte do projeto: todas precisam estar carregadas.
   const fontsReady = useFontsReady(Object.values(frameFonts));
@@ -53,18 +52,6 @@ export function FrameCanvas({ stageRef, displayWidth, onRequestFile }: Props) {
       updateSlotImage(slotId, { offsetX, offsetY }),
     [updateSlotImage],
   );
-
-  const handleMoveText = (textId: string, dx: number, dy: number) => {
-    const text = doc.texts.find((t) => t.id === textId);
-    if (!text) return;
-    // Mantém o texto alcançável: o centro não sai do canvas.
-    updateText(textId, {
-      x: Math.round(Math.min(width, Math.max(0, text.x + dx))),
-      y: Math.round(
-        Math.min(height - text.fontSize / 2, Math.max(-text.fontSize / 2, text.y + dy)),
-      ),
-    });
-  };
 
   const handleStagePointer = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     const target = e.target;
@@ -129,14 +116,7 @@ export function FrameCanvas({ stageRef, displayWidth, onRequestFile }: Props) {
           const state = doc.texts.find((t) => t.id === el.def.id);
           if (!state?.visible) return null;
           // A chave muda quando as fontes carregam, para medir o texto com a fonte certa.
-          return (
-            <TextNode
-              key={`${el.def.id}-${fontsReady}`}
-              def={el.def}
-              state={state}
-              onMove={(dx, dy) => handleMoveText(state.id, dx, dy)}
-            />
-          );
+          return <TextNode key={`${el.def.id}-${fontsReady}`} def={el.def} state={state} />;
         })}
       </Layer>
     </Stage>

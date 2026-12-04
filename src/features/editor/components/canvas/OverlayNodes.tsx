@@ -1,7 +1,5 @@
 "use client";
 
-import type Konva from "konva";
-import type { KonvaEventObject } from "konva/lib/Node";
 import { useMemo } from "react";
 import { Image as KonvaImage, Line, Rect, Text, TextPath } from "react-konva";
 import { withBasePath } from "@/config/site";
@@ -21,52 +19,13 @@ import { bendCurve, curvePointAt, type Curve } from "../../lib/text-items";
 import type { TextState } from "../../store/types";
 import { konvaFillProps } from "./konva-fill";
 
-/** Recebe o deslocamento (em pixels do canvas) quando o usuário solta o texto arrastado. */
-export type MoveHandler = (dx: number, dy: number) => void;
-
-/**
- * Props para arrastar um nó. O Konva move o nó durante o arraste; ao soltar, o
- * deslocamento vai para o estado, que redesenha o nó já no lugar novo.
- */
-function dragProps(onMove?: MoveHandler) {
-  if (!onMove) return { listening: false };
-  let start = { x: 0, y: 0 };
-  const setCursor = (e: KonvaEventObject<MouseEvent>, cursor: string) => {
-    const container = e.target.getStage()?.container();
-    if (container) container.style.cursor = cursor;
-  };
-  return {
-    listening: true,
-    draggable: true,
-    onMouseEnter: (e: KonvaEventObject<MouseEvent>) => setCursor(e, "move"),
-    onMouseLeave: (e: KonvaEventObject<MouseEvent>) => setCursor(e, ""),
-    onDragStart: (e: KonvaEventObject<DragEvent>) => {
-      start = e.target.position();
-    },
-    onDragEnd: (e: KonvaEventObject<DragEvent>) => {
-      const { x, y } = e.target.position();
-      // Volta ao lugar de antes: quem posiciona é o estado (que pode limitar o movimento).
-      e.target.position(start);
-      onMove(x - start.x, y - start.y);
-    },
-  };
-}
-
 /** Imagem de arte posicionada no canvas, com escala opcional em torno do centro. */
-function ArtNode({
-  art,
-  scale = 1,
-  onMove,
-}: {
-  art: ArtImage;
-  scale?: number;
-  onMove?: MoveHandler;
-}) {
+function ArtNode({ art, scale = 1 }: { art: ArtImage; scale?: number }) {
   const image = useHtmlImage(withBasePath(art.src));
   if (!image) return null;
   return (
     <KonvaImage
-      {...dragProps(onMove)}
+      listening={false}
       image={image}
       x={art.x + art.width / 2}
       y={art.y + art.height / 2}
@@ -130,17 +89,7 @@ function warpImage(image: HTMLImageElement, bend: number) {
 }
 
 /** Arte do logo curvada: o logo original curva sem trocar de fonte. */
-function WarpedArtNode({
-  art,
-  scale,
-  bend,
-  onMove,
-}: {
-  art: ArtImage;
-  scale: number;
-  bend: number;
-  onMove?: MoveHandler;
-}) {
+function WarpedArtNode({ art, scale, bend }: { art: ArtImage; scale: number; bend: number }) {
   const image = useHtmlImage(withBasePath(art.src));
   const warped = useMemo(() => (image ? warpImage(image, bend) : null), [image, bend]);
   if (!image || !warped) return null;
@@ -149,7 +98,7 @@ function WarpedArtNode({
 
   return (
     <KonvaImage
-      {...dragProps(onMove)}
+      listening={false}
       image={warped.canvas}
       x={art.x + art.width / 2}
       y={art.y + art.height / 2}
@@ -167,15 +116,7 @@ function WarpedArtNode({
  * Texto curvado pelo usuário: segue um arco centrado no meio da linha do texto.
  * A largura da corda é a do texto reto, então o texto ocupa o mesmo espaço.
  */
-function BentTextNode({
-  def,
-  state,
-  onMove,
-}: {
-  def: TextDef;
-  state: TextState;
-  onMove?: MoveHandler;
-}) {
+function BentTextNode({ def, state }: { def: TextDef; state: TextState }) {
   const text = formatText(def, state.content);
   const family = frameFonts[def.font];
   const spacing = def.letterSpacing ?? 0;
@@ -193,7 +134,7 @@ function BentTextNode({
 
   return (
     <TextPath
-      {...dragProps(onMove)}
+      listening={false}
       x={centerX}
       offsetX={centerX}
       scaleX={scaleX}
@@ -276,12 +217,10 @@ function CurvedTextNode({
   def,
   state,
   curve,
-  onMove,
 }: {
   def: TextDef;
   state: TextState;
   curve: NonNullable<TextDef["curve"]>;
-  onMove?: MoveHandler;
 }) {
   const text = formatText(def, state.content);
   const family = frameFonts[def.font];
@@ -292,7 +231,7 @@ function CurvedTextNode({
 
   return (
     <TextPath
-      {...dragProps(onMove)}
+      listening={false}
       data={curvePath(curve)}
       text={text}
       align="center"
@@ -308,34 +247,12 @@ function CurvedTextNode({
   );
 }
 
-/** Área de clique só sobre as letras: a caixa larga do texto não pode cobrir os quadros. */
-function textHitFunc(context: Konva.Context, shape: Konva.Shape) {
-  const text = shape as Konva.Text;
-  const width = text.getTextWidth();
-  const align = text.align();
-  const x =
-    align === "center" ? (text.width() - width) / 2 : align === "right" ? text.width() - width : 0;
-  context.beginPath();
-  context.rect(x, 0, width, text.height());
-  context.closePath();
-  context.fillStrokeShape(shape);
-}
-
 /**
- * `def` já vem resolvido (fonte e posição do usuário). Com `onMove`, o texto pode ser
- * arrastado no canvas.
+ * `def` já vem resolvido (fonte e posição do usuário). O texto não recebe cliques: a
+ * posição muda só pelos sliders do painel, e os quadros embaixo continuam clicáveis.
  */
-export function TextNode({
-  def,
-  state,
-  onMove,
-}: {
-  def: TextDef;
-  state: TextState;
-  onMove?: MoveHandler;
-}) {
-  if (def.curve)
-    return <CurvedTextNode def={def} state={state} curve={def.curve} onMove={onMove} />;
+export function TextNode({ def, state }: { def: TextDef; state: TextState }) {
+  if (def.curve) return <CurvedTextNode def={def} state={state} curve={def.curve} />;
 
   // Texto padrão com arte pronta (logo na fonte original): mostra a imagem.
   // O slider de tamanho continua funcionando, escalando a arte.
@@ -344,13 +261,13 @@ export function TextNode({
     // A arte já pode vir curvada (ex.: "SanAndreas"): entorta só a diferença.
     const extraBend = state.curve - (def.bend ?? 0);
     return extraBend === 0 ? (
-      <ArtNode art={def.art} scale={scale} onMove={onMove} />
+      <ArtNode art={def.art} scale={scale} />
     ) : (
-      <WarpedArtNode art={def.art} scale={scale} bend={extraBend} onMove={onMove} />
+      <WarpedArtNode art={def.art} scale={scale} bend={extraBend} />
     );
   }
 
-  if (state.curve !== 0) return <BentTextNode def={def} state={state} onMove={onMove} />;
+  if (state.curve !== 0) return <BentTextNode def={def} state={state} />;
 
   const scaleX = def.scaleX ?? 1;
   const align = def.align ?? "center";
@@ -367,8 +284,7 @@ export function TextNode({
 
   return (
     <Text
-      {...dragProps(onMove)}
-      hitFunc={textHitFunc}
+      listening={false}
       text={formatText(def, state.content)}
       // Posicionado pelo centro, para o scaleX esticar igualmente para os dois lados.
       x={def.x + def.width / 2}

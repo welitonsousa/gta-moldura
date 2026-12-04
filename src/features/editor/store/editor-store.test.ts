@@ -98,6 +98,17 @@ describe("editor store", () => {
     expect(store.getState().doc.slots["slot-4"]).toBeUndefined();
   });
 
+  it("remove o filtro de cor de todas as fotos de uma vez", () => {
+    const store = createEditorStore(gta5);
+    store.getState().setSlotImage("slot-1", image("a"));
+    store.getState().setSlotImage("slot-2", image("b"));
+    store.getState().setAllSlotFiltersOff();
+    expect(store.getState().doc.slots["slot-1"]?.filterOff).toBe(true);
+    expect(store.getState().doc.slots["slot-2"]?.filterOff).toBe(true);
+    store.getState().undo();
+    expect(store.getState().doc.slots["slot-1"]?.filterOff).toBeFalsy();
+  });
+
   it("restaura os textos padrão", () => {
     const store = createEditorStore(gta5);
     store.getState().updateText("title", { content: "Outro", visible: false, font: "pacifico" });

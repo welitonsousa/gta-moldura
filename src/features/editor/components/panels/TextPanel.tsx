@@ -29,7 +29,9 @@ export function TextPanel() {
       }
     >
       <div className="space-y-3">
-        <p className="text-xs text-white/50">Arraste um texto na moldura para mudar a posição.</p>
+        <p className="text-xs text-white/50">
+          Use os sliders Horizontal e Vertical para mudar a posição de um texto.
+        </p>
         {texts.map((text, index) => (
           <TextItem
             key={text.id}

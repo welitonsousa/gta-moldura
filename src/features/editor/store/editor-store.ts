@@ -44,9 +44,14 @@ export interface EditorState {
   setFiltersEnabled: (enabled: boolean) => void;
   /** Liga ou desliga o filtro de cor só na foto deste quadro. */
   setSlotFilterOff: (slotId: string, off: boolean) => void;
+  /** Desliga o filtro de cor foto a foto, em todas as fotos da moldura. */
+  setAllSlotFiltersOff: () => void;
   /** Liga ou desliga o efeito desenho numa foto, ou em todas (`slotId` null). */
   setCartoon: (slotId: string | null, on: boolean) => void;
-  clearAll: () => void;
+  /** Tira as fotos de todos os quadros (os textos ficam como estão). */
+  clearImages: () => void;
+  /** Volta cada texto à posição original: os da capa ao lugar deles, os novos ao centro. */
+  resetTextPositions: () => void;
   undo: () => void;
   redo: () => void;
 }
@@ -175,6 +180,18 @@ export function createEditorStore(template: FrameTemplate, initialDoc?: EditorDo
         commit({ ...doc, slots: { ...doc.slots, [slotId]: { ...current, filterOff: off } } });
       },
 
+      setAllSlotFiltersOff: () => {
+        const { doc } = get();
+        const changed = Object.keys(doc.slots).filter((id) => {
+          const image = doc.slots[id];
+          return image && !image.filterOff;
+        });
+        if (changed.length === 0) return;
+        const slots = { ...doc.slots };
+        for (const id of changed) slots[id] = { ...slots[id]!, filterOff: true };
+        commit({ ...doc, slots });
+      },
+
       setCartoon: (slotId, on) => {
         const { doc } = get();
         const ids = slotId ? [slotId] : Object.keys(doc.slots);
@@ -188,7 +205,22 @@ export function createEditorStore(template: FrameTemplate, initialDoc?: EditorDo
         commit({ ...doc, slots });
       },
 
-      clearAll: () => commit(createInitialDoc(template)),
+      clearImages: () => {
+        const { doc } = get();
+        if (!Object.values(doc.slots).some(Boolean)) return;
+        commit({ ...doc, slots: {} });
+      },
+
+      resetTextPositions: () => {
+        const { doc } = get();
+        const texts = doc.texts.map((t) => {
+          const def = template.texts.find((d) => d.id === t.templateId);
+          const { x, y } = def ? textStateFromDef(def) : createTextState(template, []);
+          return t.x === x && t.y === y ? t : { ...t, x, y };
+        });
+        if (texts.every((t, i) => t === doc.texts[i])) return;
+        commit({ ...doc, texts });
+      },
 
       undo: () => {
         const { past, doc, future } = get();

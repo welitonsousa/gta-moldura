@@ -14,6 +14,10 @@ export function SlotPanel({ onReplace }: { onReplace: (slotId: string) => void }
   const removeSlotImage = useEditor((s) => s.removeSlotImage);
   const filtersEnabled = useEditor((s) => s.doc.filtersEnabled);
   const setSlotFilterOff = useEditor((s) => s.setSlotFilterOff);
+  const setAllSlotFiltersOff = useEditor((s) => s.setAllSlotFiltersOff);
+  const anyFilterOn = useEditor((s) =>
+    Object.values(s.doc.slots).some((img) => img && !img.filterOff),
+  );
   const setCartoon = useEditor((s) => s.setCartoon);
   const filledCount = useEditor((s) => Object.values(s.doc.slots).filter(Boolean).length);
   const cartoonCount = useEditor(
@@ -109,22 +113,34 @@ export function SlotPanel({ onReplace }: { onReplace: (slotId: string) => void }
         )}
       </div>
       {slot.filter && filtersEnabled && (
-        <label className="mb-4 flex cursor-pointer items-center gap-2 text-sm text-white/80">
-          <input
-            type="checkbox"
-            checked={!image.filterOff}
-            onChange={(e) => setSlotFilterOff(slot.id, !e.target.checked)}
-            className="accent-[var(--accent)]"
-          />
-          Filtro de cor nesta foto
-          <span
-            aria-hidden="true"
-            className="ml-auto h-3 w-12 rounded-sm"
-            style={{
-              background: `linear-gradient(90deg, ${slot.filter.shadow}, ${slot.filter.mid}, ${slot.filter.highlight})`,
-            }}
-          />
-        </label>
+        <div className="mb-4 space-y-2">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-white/80">
+            <input
+              type="checkbox"
+              checked={!image.filterOff}
+              onChange={(e) => setSlotFilterOff(slot.id, !e.target.checked)}
+              className="accent-[var(--accent)]"
+            />
+            Filtro de cor nesta foto
+            <span
+              aria-hidden="true"
+              className="ml-auto h-3 w-12 rounded-sm"
+              style={{
+                background: `linear-gradient(90deg, ${slot.filter.shadow}, ${slot.filter.mid}, ${slot.filter.highlight})`,
+              }}
+            />
+          </label>
+          {filledCount > 1 && (
+            <Button
+              variant="ghost"
+              className="w-full px-2 py-1 text-xs"
+              onClick={setAllSlotFiltersOff}
+              disabled={!anyFilterOn}
+            >
+              Remover filtro de cor em todas as imagens
+            </Button>
+          )}
+        </div>
       )}
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => onReplace(slot.id)}>Trocar foto</Button>
